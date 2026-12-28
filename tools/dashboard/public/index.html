@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Horde Breaker Rust — Live Agent Dashboard</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo-dot"></div>
+      <div>
+        <h1>Horde Breaker <span>Rust + Bevy</span></h1>
+        <p class="subtitle">Monitorização Live · Antigravity (Gemini) · Claude · Codex · Subagentes</p>
+      </div>
+    </div>
+    <div class="status-pill" id="conn-pill">
+      <span class="pulse"></span>
+      <span id="conn-label">A ligar...</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="dispatch-bar card">
+      <div class="dispatch-title">Delegar Tarefa à Equipa (Medium)</div>
+      <form id="dispatch-form" class="dispatch-form">
+        <select id="dispatch-target">
+          <option value="ambos">Claude + Codex (Paralelo)</option>
+          <option value="claude">Claude Code (Medium)</option>
+          <option value="codex">OpenAI Codex (Medium)</option>
+        </select>
+        <select id="dispatch-mode">
+          <option value="consult">Consulta (Read-only)</option>
+          <option value="dev">Desenvolvimento</option>
+        </select>
+        <input id="dispatch-task" type="text" placeholder="Ex: Revê a arquitetura do Flow Field em hb_sim..." required />
+        <button type="submit">Lançar</button>
+      </form>
+      <div id="dispatch-feedback" class="dispatch-feedback"></div>
+    </section>
+
+    <section>
+      <div class="section-header">
+        <h2>Hierarquia da Equipa · Orquestrador → Orquestrados</h2>
+        <span class="meta" id="last-updated">—</span>
+      </div>
+      <div class="orchestrator-wrap" id="orchestrator-slot"></div>
+      <div class="hierarchy-connector"><span>▼ Orquestra &amp; Delega ▼</span></div>
+      <div class="agents-grid" id="agents-grid"></div>
+    </section>
+
+    <section>
+      <div class="section-header">
+        <h2>Subagentes Invocados</h2>
+        <span class="meta" id="subagents-count">0 ativos / 0 total</span>
+      </div>
+      <div class="subagents-grid" id="subagents-grid">
+        <div class="empty-state">Nenhum subagente registado ainda.</div>
+      </div>
+    </section>
+
+    <section class="split-layout">
+      <div class="card panel">
+        <div class="panel-header">
+          <h2>Feed de Atividade em Tempo Real</h2>
+          <div class="filters" id="feed-filters">
+            <button class="chip active" data-filter="all">Todos</button>
+            <button class="chip" data-filter="gemini">Gemini</button>
+            <button class="chip" data-filter="claude">Claude</button>
+            <button class="chip" data-filter="codex">Codex</button>
+            <button class="chip" data-filter="subagent">Subagentes</button>
+          </div>
+        </div>
+        <div class="feed" id="events-feed"></div>
+      </div>
+
+      <div class="card panel">
+        <div class="panel-header">
+          <h2>Obsidian Brain (vault/)</h2>
+          <span class="meta" id="vault-count">0 notas</span>
+        </div>
+        <div class="vault-list" id="vault-list"></div>
+        <pre class="vault-preview" id="vault-preview">Seleciona uma nota acima para ler o conteúdo.</pre>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-header">
+        <h2>JEV Typesafe (Verificação de Evidências)</h2>
+        <button id="jev-run-btn" class="chip active" type="button">Executar Gate JEV (MCP)</button>
+      </div>
+      <div class="subagents-grid" id="jev-grid">
+        <div class="empty-state">Sem relatórios JEV registados ainda.</div>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-header">
+        <h2>Conceitos Visuais</h2>
+        <span class="meta">Opção 1 aprovada: Isométrica 3D + Low-Poly Estilizado</span>
+      </div>
+      <div class="concepts-grid" id="concepts-grid"></div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

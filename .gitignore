@@ -1,0 +1,8 @@
+/target/
+tools/dashboard/data/*.tmp
+tools/dashboard/data/events.jsonl
+tools/dashboard/data/state.json
+tools/blender/profile/
+tools/blender/temp/
+.DS_Store
+Thumbs.db

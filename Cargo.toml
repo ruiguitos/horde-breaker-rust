@@ -1,0 +1,17 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/hb_sim",
+    "crates/hb_game",
+]
+
+# Otimiza dependências (Bevy, wgpu, etc.) mesmo em modo debug para 120+ FPS durante o desenvolvimento
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 3
+
+[profile.release]
+lto = "thin"
+codegen-units = 1

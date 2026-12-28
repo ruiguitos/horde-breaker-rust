@@ -1,0 +1,27 @@
+{
+  "project": "Horde Breaker (Rust + Bevy)",
+  "agents": {
+    "gemini": {
+      "display_name": "Antigravity (Gemini)",
+      "model_label": "Último · Medium",
+      "effort": "medium",
+      "role": "Coordenador, arquitetura Rust/Bevy, hb_sim (hordas/flow field), shaders WGSL, ilhas e Brain (Obsidian)"
+    },
+    "claude": {
+      "display_name": "Claude Code",
+      "model_label": "Último · Medium",
+      "model_arg": "",
+      "effort": "medium",
+      "binary_hint": "C:\\Users\\Rui\\.local\\bin\\claude.exe",
+      "role": "Jogabilidade, armas, progressão/cartas, UI/HUD, revisão de código e testes"
+    },
+    "codex": {
+      "display_name": "OpenAI Codex",
+      "model_label": "Último · Medium",
+      "model_arg": "",
+      "effort": "medium",
+      "binary_glob": "%LOCALAPPDATA%\\OpenAI\\Codex\\bin\\*\\codex.exe",
+      "role": "Modelos low-poly (Blender/GLB), animações/VFX, otimização de rendering e revisões técnicas"
+    }
+  }
+}
