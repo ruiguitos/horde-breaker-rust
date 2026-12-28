@@ -1,5 +1,8 @@
 let currentFilter = "all";
 let lastData = null;
+let pendingImageDataUrl = null;
+let pendingImageName = null;
+let lastChatCount = -1;
 
 function fmtTime(iso) {
   if (!iso) return "—";
@@ -22,6 +25,45 @@ function render(data) {
   const { state, events, vault, concepts } = data;
 
   document.getElementById("last-updated").textContent = `Atualizado: ${fmtTime(state.updated_at)}`;
+
+  // 0. Chat Direto com o Orquestrador
+  const chatEl = document.getElementById("chat-messages");
+  const chatBtn = document.getElementById("chat-send-btn");
+  const chatMeta = document.getElementById("chat-meta");
+  const chatMsgs = data.chat || [];
+  chatBtn.disabled = Boolean(data.chatBusy);
+  chatBtn.textContent = data.chatBusy ? "A pensar..." : "Enviar";
+  if (data.chatConversationId) {
+    chatMeta.textContent = `Sessão ligada (${data.chatConversationId.slice(0, 8)}) · Imagens inline ativas`;
+  }
+  if (chatMsgs.length !== lastChatCount) {
+    lastChatCount = chatMsgs.length;
+    if (!chatMsgs.length) {
+      chatEl.innerHTML = `<div class="empty-state">Escreve aqui para falar diretamente com o Orquestrador (podes também anexar ou colar uma imagem com Ctrl+V).</div>`;
+    } else {
+      chatEl.innerHTML = chatMsgs
+        .map((m) => {
+          const imgs = (m.images || [])
+            .map(
+              (p) =>
+                `<a href="/project-image?path=${encodeURIComponent(p)}" target="_blank"><img src="/project-image?path=${encodeURIComponent(p)}" alt="${escapeHtml(p)}" /></a>`
+            )
+            .join("");
+          return `
+            <div class="chat-bubble ${escapeHtml(m.role)}">
+              <div class="chat-bubble-head">
+                <strong>${m.role === "user" ? "Tu (Rui)" : "Orquestrador (Antigravity · Medium)"}</strong>
+                <span>${fmtTime(m.timestamp)}</span>
+              </div>
+              <div>${escapeHtml(m.text)}</div>
+              ${imgs ? `<div class="chat-images">${imgs}</div>` : ""}
+            </div>
+          `;
+        })
+        .join("");
+      chatEl.scrollTop = chatEl.scrollHeight;
+    }
+  }
 
   // 1. Orquestrador (Gemini) -> Orquestrados (Claude + Codex)
   const agents = state.agents || {};
@@ -177,26 +219,57 @@ document.getElementById("feed-filters").addEventListener("click", (ev) => {
   if (lastData) render(lastData);
 });
 
-document.getElementById("dispatch-form").addEventListener("submit", async (ev) => {
-  ev.preventDefault();
-  const target = document.getElementById("dispatch-target").value;
-  const mode = document.getElementById("dispatch-mode").value;
-  const taskInput = document.getElementById("dispatch-task");
-  const fb = document.getElementById("dispatch-feedback");
-  fb.textContent = "A lançar tarefa...";
-  try {
-    const res = await fetch("/api/dispatch", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ target, mode, task: taskInput.value }),
-    });
-    const out = await res.json();
-    if (!res.ok) throw new Error(out.error || "Erro ao lançar");
-    fb.textContent = `Tarefa lançada para ${target.toUpperCase()}! Acompanha abaixo em tempo real.`;
-    taskInput.value = "";
-  } catch (err) {
-    fb.textContent = `Erro: ${err.message}`;
+function setPendingImage(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    pendingImageDataUrl = reader.result;
+    pendingImageName = file.name || "clipboard.png";
+    document.getElementById("chat-attachment").textContent = `Imagem pronta a enviar: ${pendingImageName}`;
+  };
+  reader.readAsDataURL(file);
+}
+
+document.getElementById("chat-file").addEventListener("change", (ev) => {
+  setPendingImage(ev.target.files[0]);
+});
+
+document.getElementById("chat-input").addEventListener("paste", (ev) => {
+  const item = Array.from(ev.clipboardData?.items || []).find((i) => i.type.startsWith("image/"));
+  if (item) {
+    setPendingImage(item.getAsFile());
   }
+});
+
+document.getElementById("chat-form").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const input = document.getElementById("chat-input");
+  const msg = input.value.trim();
+  if (!msg && !pendingImageDataUrl) return;
+  const payload = {
+    message: msg,
+    imageDataUrl: pendingImageDataUrl,
+    imageName: pendingImageName,
+  };
+  input.value = "";
+  pendingImageDataUrl = null;
+  pendingImageName = null;
+  document.getElementById("chat-file").value = "";
+  document.getElementById("chat-attachment").textContent = "";
+  const res = await fetch("/api/chat/send", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    document.getElementById("chat-attachment").textContent = err.error || "Erro ao enviar mensagem";
+  }
+});
+
+document.getElementById("chat-reset-btn").addEventListener("click", async () => {
+  await fetch("/api/chat/reset", { method: "POST" });
+  lastChatCount = -1;
 });
 
 document.getElementById("jev-run-btn").addEventListener("click", async () => {

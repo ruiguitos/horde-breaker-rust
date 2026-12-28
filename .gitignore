@@ -2,6 +2,9 @@
 tools/dashboard/data/*.tmp
 tools/dashboard/data/events.jsonl
 tools/dashboard/data/state.json
+tools/dashboard/data/chat.jsonl
+tools/dashboard/data/chat_meta.json
+tools/dashboard/data/uploads/
 tools/blender/profile/
 tools/blender/temp/
 .DS_Store

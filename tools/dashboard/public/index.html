@@ -22,22 +22,26 @@
   </header>
 
   <main class="container">
-    <section class="dispatch-bar card">
-      <div class="dispatch-title">Delegar Tarefa à Equipa (Medium)</div>
-      <form id="dispatch-form" class="dispatch-form">
-        <select id="dispatch-target">
-          <option value="ambos">Claude + Codex (Paralelo)</option>
-          <option value="claude">Claude Code (Medium)</option>
-          <option value="codex">OpenAI Codex (Medium)</option>
-        </select>
-        <select id="dispatch-mode">
-          <option value="consult">Consulta (Read-only)</option>
-          <option value="dev">Desenvolvimento</option>
-        </select>
-        <input id="dispatch-task" type="text" placeholder="Ex: Revê a arquitetura do Flow Field em hb_sim..." required />
-        <button type="submit">Lançar</button>
+    <section class="card chat-panel">
+      <div class="panel-header">
+        <div>
+          <h2>Chat Direto com o Orquestrador (Antigravity / Gemini · Medium)</h2>
+          <span class="meta" id="chat-meta">Suporta texto, anexar/colar imagens e mostra imagens geradas inline</span>
+        </div>
+        <button id="chat-reset-btn" class="chip" type="button">Nova Conversa</button>
+      </div>
+      <div class="chat-messages" id="chat-messages">
+        <div class="empty-state">Escreve aqui para falar diretamente com o Orquestrador (podes também anexar ou colar uma imagem com Ctrl+V).</div>
+      </div>
+      <form id="chat-form" class="chat-form">
+        <label class="upload-btn" title="Anexar imagem">
+          📷
+          <input id="chat-file" type="file" accept="image/*" hidden />
+        </label>
+        <input id="chat-input" type="text" placeholder="Fala com o Orquestrador... (ex: Mostra os conceitos ou delega o shader de água ao Codex)" />
+        <button id="chat-send-btn" type="submit">Enviar</button>
       </form>
-      <div id="dispatch-feedback" class="dispatch-feedback"></div>
+      <div id="chat-attachment" class="chat-attachment"></div>
     </section>
 
     <section>

@@ -80,6 +80,50 @@ body {
 .section-header h2 { font-size: 1rem; font-weight: 600; }
 .meta { font-size: 0.8rem; color: var(--muted); }
 
+.chat-panel { display: flex; flex-direction: column; gap: 12px; border-color: rgba(45, 212, 191, 0.45); }
+.chat-messages {
+  display: flex; flex-direction: column; gap: 10px;
+  max-height: 420px; overflow-y: auto; padding-right: 4px;
+}
+.chat-bubble {
+  padding: 11px 14px; border-radius: 10px; max-width: 88%;
+  font-size: 0.88rem; line-height: 1.5; white-space: pre-wrap; word-break: break-word;
+}
+.chat-bubble.user {
+  align-self: flex-end;
+  background: linear-gradient(135deg, rgba(255, 122, 61, 0.22), rgba(234, 88, 12, 0.16));
+  border: 1px solid rgba(255, 122, 61, 0.4);
+}
+.chat-bubble.assistant {
+  align-self: flex-start;
+  background: var(--surface-2);
+  border: 1px solid rgba(45, 212, 191, 0.35);
+}
+.chat-bubble-head { font-size: 0.72rem; color: var(--muted); margin-bottom: 4px; display: flex; justify-content: space-between; gap: 12px; }
+.chat-images { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+.chat-images img {
+  max-width: 360px; max-height: 220px; border-radius: 8px;
+  border: 1px solid var(--border); cursor: pointer; object-fit: cover;
+}
+.chat-form { display: flex; gap: 8px; align-items: center; }
+.chat-form input[type="text"] {
+  flex: 1; background: var(--surface-2); color: var(--text);
+  border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font-size: 0.9rem;
+}
+.chat-form button {
+  background: linear-gradient(135deg, var(--teal), #0d9488);
+  color: #062121; border: none; border-radius: 8px;
+  padding: 10px 18px; font-weight: 700; cursor: pointer;
+}
+.chat-form button:disabled { opacity: 0.5; cursor: not-allowed; }
+.upload-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 40px; height: 40px; border-radius: 8px; cursor: pointer;
+  background: var(--surface-2); border: 1px solid var(--border); font-size: 1.1rem;
+}
+.upload-btn:hover { border-color: var(--teal); }
+.chat-attachment { font-size: 0.78rem; color: var(--teal); min-height: 14px; }
+
 .dispatch-bar { display: flex; flex-direction: column; gap: 10px; }
 .dispatch-title { font-size: 0.85rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.6px; }
 .dispatch-form { display: flex; gap: 10px; flex-wrap: wrap; }
