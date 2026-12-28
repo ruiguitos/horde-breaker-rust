@@ -16,7 +16,8 @@ CONFIG_FILE = ROOT / "tools" / "team" / "config.json"
 
 
 def without_code(text: str) -> str:
-    return re.sub(r"(?ms)^(`{3,}|~{3,}).*?^\1[^\n]*$", "", text)
+    text = re.sub(r"(?ms)^(`{3,}|~{3,}).*?^\1[^\n]*$", "", text)
+    return re.sub(r"`[^`\n]+`", "", text)
 
 
 def validate_vault_local() -> dict:

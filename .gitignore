@@ -7,5 +7,6 @@ tools/dashboard/data/chat_meta.json
 tools/dashboard/data/uploads/
 tools/blender/profile/
 tools/blender/temp/
+*.blend1
 .DS_Store
 Thumbs.db
