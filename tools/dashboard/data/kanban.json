@@ -1,0 +1,69 @@
+{
+  "updated_at": "2026-12-28T21:01:49.389Z",
+  "tasks": [
+    {
+      "id": "k01",
+      "title": "Obsidian Brain + JEV Typesafe",
+      "owner": "gemini",
+      "column": "done",
+      "tag": "Infra",
+      "updated_at": "2026-12-28T21:01:49.389Z"
+    },
+    {
+      "id": "k02",
+      "title": "Pipeline Blender 5.2 -> GLB (Veterano, MG, Zombie)",
+      "owner": "codex",
+      "column": "done",
+      "tag": "Arte",
+      "updated_at": "2026-12-28T21:01:49.389Z"
+    },
+    {
+      "id": "k03",
+      "title": "Simulação hb_sim (Flow Field + Spatial Hash + 2000 inimigos)",
+      "owner": "gemini",
+      "column": "done",
+      "tag": "Slice 0",
+      "updated_at": "2026-12-28T21:01:49.389Z"
+    },
+    {
+      "id": "k04",
+      "title": "Ilha Isométrica Bevy 3D + Bloom + AgX + Câmara Look-Ahead",
+      "owner": "gemini",
+      "column": "review",
+      "tag": "Slice 0",
+      "updated_at": "2026-12-28T21:01:49.389Z"
+    },
+    {
+      "id": "k05",
+      "title": "Instalar VCTools (link.exe) e correr 1.º build jogável",
+      "owner": "gemini",
+      "column": "in_progress",
+      "tag": "Slice 0",
+      "updated_at": "2026-12-28T21:01:49.389Z"
+    },
+    {
+      "id": "k06",
+      "title": "Sistema de Cartas/Upgrades e Objetivos da Ilha",
+      "owner": "claude",
+      "column": "todo",
+      "tag": "Slice 1",
+      "updated_at": "2026-12-28T21:01:49.389Z"
+    },
+    {
+      "id": "k07",
+      "title": "Shader WGSL de Mar (Gerstner + Espuma) e Vento nas Palmeiras",
+      "owner": "codex",
+      "column": "todo",
+      "tag": "Slice 1",
+      "updated_at": "2026-12-28T21:01:49.389Z"
+    },
+    {
+      "id": "k08",
+      "title": "Boss Colossal + Extração de Barco + Horda Final",
+      "owner": "claude",
+      "column": "todo",
+      "tag": "Slice 1",
+      "updated_at": "2026-12-28T21:01:49.389Z"
+    }
+  ]
+}

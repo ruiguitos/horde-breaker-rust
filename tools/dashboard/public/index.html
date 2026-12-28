@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Horde Breaker Rust — Live Agent Dashboard</title>
+  <title>Horde Breaker Rust — Mission Control</title>
   <link rel="stylesheet" href="/style.css" />
 </head>
 <body>
@@ -11,102 +11,173 @@
     <div class="brand">
       <div class="logo-dot"></div>
       <div>
-        <h1>Horde Breaker <span>Rust + Bevy</span></h1>
-        <p class="subtitle">Monitorização Live · Antigravity (Gemini) · Claude · Codex · Subagentes</p>
+        <h1>Horde Breaker <span>Mission Control</span></h1>
+        <p class="subtitle">Rust + Bevy · Orquestrador (Gemini) → Claude &amp; Codex (Medium)</p>
       </div>
     </div>
-    <div class="status-pill" id="conn-pill">
-      <span class="pulse"></span>
-      <span id="conn-label">A ligar...</span>
+
+    <div class="quick-actions">
+      <button class="act-btn primary" data-action="play">▶ Jogar Slice 0</button>
+      <button class="act-btn" data-action="test">🧪 Testes hb_sim</button>
+      <button class="act-btn" data-action="blender">🎨 Blender GLB</button>
+      <button class="act-btn" data-action="jev">🛡️ Gate JEV</button>
+      <button class="act-btn icon-only" id="sound-toggle" title="Ativar/Desativar som de notificação">🔔</button>
+      <div class="status-pill" id="conn-pill">
+        <span class="pulse"></span>
+        <span id="conn-label">A ligar...</span>
+      </div>
     </div>
   </header>
 
-  <main class="container">
-    <section class="card chat-panel">
-      <div class="panel-header">
-        <div>
-          <h2>Chat Direto com o Orquestrador (Antigravity / Gemini · Medium)</h2>
-          <span class="meta" id="chat-meta">Suporta texto, anexar/colar imagens e mostra imagens geradas inline</span>
+  <div class="workspace">
+    <!-- PAINEL ESQUERDO: 5 SEPARADORES INTERATIVOS -->
+    <div class="main-pane">
+      <nav class="tabs" id="main-tabs">
+        <button class="tab active" data-tab="team">🎯 Equipa &amp; Subagentes</button>
+        <button class="tab" data-tab="kanban">📋 Kanban Live <span class="tab-count" id="tab-kanban-count">0</span></button>
+        <button class="tab" data-tab="activity">📡 Atividade &amp; Git <span class="tab-count" id="tab-git-count">0</span></button>
+        <button class="tab" data-tab="brain">🧠 Obsidian Brain</button>
+        <button class="tab" data-tab="gallery">🖼️ Galeria &amp; JEV</button>
+      </nav>
+
+      <!-- TAB 1: EQUIPA & SUBAGENTES -->
+      <section class="tab-view active" id="view-team">
+        <div class="section-header">
+          <h2>Hierarquia da Equipa · Orquestrador → Orquestrados</h2>
+          <span class="meta" id="last-updated">—</span>
         </div>
-        <button id="chat-reset-btn" class="chip" type="button">Nova Conversa</button>
+        <div id="orchestrator-slot"></div>
+        <div class="hierarchy-connector"><span>▼ Orquestra &amp; Delega Autonomamente ▼</span></div>
+        <div class="agents-grid" id="agents-grid"></div>
+
+        <div class="section-header" style="margin-top:22px;">
+          <h2>Subagentes Invocados</h2>
+          <span class="meta" id="subagents-count">0 ativos / 0 total</span>
+        </div>
+        <div class="subagents-grid" id="subagents-grid">
+          <div class="empty-state">Nenhum subagente registado ainda.</div>
+        </div>
+      </section>
+
+      <!-- TAB 2: KANBAN LIVE -->
+      <section class="tab-view" id="view-kanban">
+        <div class="section-header">
+          <h2>Quadro Kanban Live (Slice 0 &amp; Próximos Marcos)</h2>
+          <form id="kanban-add-form" class="inline-form">
+            <input id="kb-title" type="text" placeholder="Nova tarefa..." required />
+            <select id="kb-owner">
+              <option value="gemini">Gemini</option>
+              <option value="claude">Claude</option>
+              <option value="codex">Codex</option>
+            </select>
+            <input id="kb-tag" type="text" placeholder="Tag" value="Slice 0" style="width:90px;" />
+            <button type="submit">+ Adicionar</button>
+          </form>
+        </div>
+        <div class="kanban-board" id="kanban-board"></div>
+      </section>
+
+      <!-- TAB 3: ATIVIDADE & GIT LIVE -->
+      <section class="tab-view" id="view-activity">
+        <div class="activity-split">
+          <div class="card panel">
+            <div class="panel-header">
+              <h2>Feed de Atividade Live</h2>
+              <div class="filters" id="feed-filters">
+                <button class="chip active" data-filter="all">Todos</button>
+                <button class="chip" data-filter="gemini">Gemini</button>
+                <button class="chip" data-filter="claude">Claude</button>
+                <button class="chip" data-filter="codex">Codex</button>
+                <button class="chip" data-filter="subagent">Subagentes</button>
+              </div>
+            </div>
+            <div class="feed" id="events-feed"></div>
+          </div>
+
+          <div class="card panel">
+            <div class="panel-header">
+              <h2>Git Live · <span id="git-branch" style="color:var(--teal);">main</span></h2>
+              <span class="meta" id="git-summary">0 alterações</span>
+            </div>
+            <div class="git-files" id="git-files"></div>
+            <pre class="diff-viewer" id="diff-viewer">Clica num ficheiro alterado para ver o diff.</pre>
+            <div class="panel-header" style="margin-top:8px;">
+              <h3 style="font-size:0.86rem;color:var(--muted);">Últimos Commits</h3>
+            </div>
+            <div class="git-commits" id="git-commits"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: OBSIDIAN BRAIN INTERATIVO -->
+      <section class="tab-view" id="view-brain">
+        <div class="brain-split">
+          <div class="card panel">
+            <div class="panel-header">
+              <h2>Notas do Brain</h2>
+              <span class="meta" id="vault-count">0 notas</span>
+            </div>
+            <input id="vault-search" class="search-input" type="text" placeholder="Pesquisar nota no Brain..." />
+            <div class="vault-list-vertical" id="vault-list"></div>
+          </div>
+          <div class="card panel">
+            <div class="panel-header">
+              <h2 id="vault-current-title">Seleciona uma nota</h2>
+              <span class="meta">[[wikilinks]] são clicáveis</span>
+            </div>
+            <div class="vault-rendered" id="vault-preview">Clica numa nota à esquerda para explorar o Obsidian Brain com links interativos.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: GALERIA & JEV TYPESAFE -->
+      <section class="tab-view" id="view-gallery">
+        <div class="section-header">
+          <h2>Conceitos Visuais &amp; Capturas (Clica para ampliar)</h2>
+          <span class="meta">Opção 1 aprovada: Isométrica 3D + Low-Poly Estilizado</span>
+        </div>
+        <div class="concepts-grid" id="concepts-grid"></div>
+
+        <div class="section-header" style="margin-top:22px;">
+          <h2>Relatórios JEV Typesafe (Verificação de Evidências)</h2>
+          <button class="act-btn" data-action="jev">🛡️ Novo Gate JEV</button>
+        </div>
+        <div class="subagents-grid" id="jev-grid"></div>
+      </section>
+    </div>
+
+    <!-- PAINEL DIREITO FIXO: CHAT COM O ORQUESTRADOR -->
+    <aside class="chat-sidebar">
+      <div class="chat-head">
+        <div>
+          <h2>Chat · Orquestrador</h2>
+          <span class="meta" id="chat-meta">Antigravity (Gemini · Medium)</span>
+        </div>
+        <button id="chat-reset-btn" class="chip" type="button" title="Iniciar nova conversa">Nova</button>
       </div>
       <div class="chat-messages" id="chat-messages">
-        <div class="empty-state">Escreve aqui para falar diretamente com o Orquestrador (podes também anexar ou colar uma imagem com Ctrl+V).</div>
+        <div class="empty-state">Fala aqui diretamente com o Orquestrador. Podes anexar (📷) ou colar (Ctrl+V) imagens.</div>
       </div>
+      <div id="chat-attachment" class="chat-attachment"></div>
       <form id="chat-form" class="chat-form">
         <label class="upload-btn" title="Anexar imagem">
           📷
           <input id="chat-file" type="file" accept="image/*" hidden />
         </label>
-        <input id="chat-input" type="text" placeholder="Fala com o Orquestrador... (ex: Mostra os conceitos ou delega o shader de água ao Codex)" />
+        <input id="chat-input" type="text" placeholder="Escreve ao Orquestrador..." />
         <button id="chat-send-btn" type="submit">Enviar</button>
       </form>
-      <div id="chat-attachment" class="chat-attachment"></div>
-    </section>
+    </aside>
+  </div>
 
-    <section>
-      <div class="section-header">
-        <h2>Hierarquia da Equipa · Orquestrador → Orquestrados</h2>
-        <span class="meta" id="last-updated">—</span>
-      </div>
-      <div class="orchestrator-wrap" id="orchestrator-slot"></div>
-      <div class="hierarchy-connector"><span>▼ Orquestra &amp; Delega ▼</span></div>
-      <div class="agents-grid" id="agents-grid"></div>
-    </section>
+  <!-- LIGHTBOX DE IMAGENS -->
+  <div id="lightbox" class="lightbox hidden">
+    <img id="lightbox-img" src="" alt="Preview" />
+    <div id="lightbox-cap" class="lightbox-cap"></div>
+  </div>
 
-    <section>
-      <div class="section-header">
-        <h2>Subagentes Invocados</h2>
-        <span class="meta" id="subagents-count">0 ativos / 0 total</span>
-      </div>
-      <div class="subagents-grid" id="subagents-grid">
-        <div class="empty-state">Nenhum subagente registado ainda.</div>
-      </div>
-    </section>
-
-    <section class="split-layout">
-      <div class="card panel">
-        <div class="panel-header">
-          <h2>Feed de Atividade em Tempo Real</h2>
-          <div class="filters" id="feed-filters">
-            <button class="chip active" data-filter="all">Todos</button>
-            <button class="chip" data-filter="gemini">Gemini</button>
-            <button class="chip" data-filter="claude">Claude</button>
-            <button class="chip" data-filter="codex">Codex</button>
-            <button class="chip" data-filter="subagent">Subagentes</button>
-          </div>
-        </div>
-        <div class="feed" id="events-feed"></div>
-      </div>
-
-      <div class="card panel">
-        <div class="panel-header">
-          <h2>Obsidian Brain (vault/)</h2>
-          <span class="meta" id="vault-count">0 notas</span>
-        </div>
-        <div class="vault-list" id="vault-list"></div>
-        <pre class="vault-preview" id="vault-preview">Seleciona uma nota acima para ler o conteúdo.</pre>
-      </div>
-    </section>
-
-    <section>
-      <div class="section-header">
-        <h2>JEV Typesafe (Verificação de Evidências)</h2>
-        <button id="jev-run-btn" class="chip active" type="button">Executar Gate JEV (MCP)</button>
-      </div>
-      <div class="subagents-grid" id="jev-grid">
-        <div class="empty-state">Sem relatórios JEV registados ainda.</div>
-      </div>
-    </section>
-
-    <section>
-      <div class="section-header">
-        <h2>Conceitos Visuais</h2>
-        <span class="meta">Opção 1 aprovada: Isométrica 3D + Low-Poly Estilizado</span>
-      </div>
-      <div class="concepts-grid" id="concepts-grid"></div>
-    </section>
-  </main>
+  <!-- TOASTS -->
+  <div id="toast-container" class="toast-container"></div>
 
   <script src="/app.js"></script>
 </body>
